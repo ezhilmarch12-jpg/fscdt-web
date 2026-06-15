@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tomcat context. The app reads MySQL settings from db.properties and opens
+     connections via DriverManager, so no container DataSource is required.
+     reloadable=false is recommended so the one-time CP-ABE setup is stable. -->
+<Context reloadable="false"/>

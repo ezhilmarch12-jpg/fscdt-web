@@ -1,0 +1,39 @@
+version: "3.9"
+
+services:
+  db:
+    image: mysql:5.7
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: fscdtroot
+      MYSQL_DATABASE: fscdt
+      MYSQL_USER: fscdt
+      MYSQL_PASSWORD: fscdtpass
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./sql/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
+    ports:
+      - "3306:3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-pfscdtroot"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    restart: always
+    ports:
+      - "8080:8080"
+    environment:
+      MYSQLHOST: db
+      MYSQLPORT: 3306
+      MYSQLDATABASE: fscdt
+      MYSQLUSER: fscdt
+      MYSQLPASSWORD: fscdtpass
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  db_data:
